@@ -1,0 +1,16 @@
+# Local build on DuckDB. No secrets here.
+# Run from dbt/. Reads the Fivetran connector's local output
+# (../connectors/openf1/files/warehouse.db, attached read-only as `raw`)
+# and writes the models to dbt/f1.duckdb.
+f1:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: f1.duckdb
+      schema: f1
+      threads: 4
+      attach:
+        - path: ../connectors/openf1/files/warehouse.db
+          alias: raw
+          read_only: true

@@ -6,6 +6,7 @@
 target/
 logs/
 dbt_internal_packages/
+dbt_packages/
 runs/
 .user.yml
 

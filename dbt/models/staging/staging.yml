@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: stg_openf1__sessions
+    description: One row per OpenF1 session, renamed and typed. Internal; use dim_races instead.
+    columns:
+      - name: session_key
+        data_tests: [unique, not_null]
+  - name: stg_openf1__starting_grid
+    description: One row per driver per Grand Prix grid (keyed by the qualifying session). Internal; use fct_race_results.
+    data_tests:
+      - unique_combination: {arguments: {columns: [qualifying_session_key, driver_number]}}
+  - name: stg_openf1__session_result
+    description: One row per driver per Grand Prix race. Internal; use fct_race_results.
+    data_tests:
+      - unique_combination: {arguments: {columns: [race_session_key, driver_number]}}
+  - name: stg_openf1__drivers
+    description: One row per driver per session, with driver_id and team_id. Internal; use dim_drivers and dim_teams.
+    data_tests:
+      - unique_combination: {arguments: {columns: [session_key, driver_number]}}

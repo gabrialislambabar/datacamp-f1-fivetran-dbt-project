@@ -1,0 +1,28 @@
+version: 2
+
+sources:
+  - name: openf1
+    description: >
+      OpenF1 (openf1.org), loaded by the Fivetran Connector SDK connector in connectors/openf1/.
+      Owned by the loader: read it, never write to it. Locally this is the connector's
+      `fivetran debug` output, attached read-only as `raw`; tables are in the `tester` schema.
+      Only what The Charger needs is loaded: the season calendar, each Grand Prix's starting
+      grid, its race result and the drivers taking part. No sprints, laps, telemetry or pit data.
+    database: raw
+    schema: tester
+    tables:
+      - name: sessions
+        description: One row per session (practice, qualifying, sprint, race) in the season.
+        columns:
+          - name: session_key
+            data_tests: [unique, not_null]
+      - name: starting_grid
+        description: >
+          One row per driver per Grand Prix starting grid. session_key is the QUALIFYING
+          session, not the race; join to the race on meeting_key.
+      - name: session_result
+        description: >
+          One row per driver per Grand Prix race. position is null when the driver wasn't
+          classified (did not finish, did not start, disqualified).
+      - name: drivers
+        description: One row per driver per session (qualifying and race), with name and team at that session.

@@ -1,0 +1,279 @@
+version: 2
+
+models:
+  - name: dim_races
+    description: >
+      One row per Grand Prix weekend in the 2026 season, cancelled ones included (Sakhir and
+      Jeddah were cancelled). race_id is OpenF1's meeting_key. Sprints are not loaded: this table
+      and everything built on it is about the Grand Prix (the Sunday race) only.
+    columns:
+      - name: race_id
+        description: Identifies the race weekend (OpenF1 meeting_key). Join key for the fact table.
+        data_tests: [unique, not_null]
+      - name: season
+        description: Championship year.
+      - name: round_number
+        description: >
+          Position of the race in the season, counting only races that go ahead, in date order
+          (1 is Melbourne). Null for cancelled races.
+        data_tests: [unique]
+      - name: location
+        description: Town or area of the circuit, e.g. "Lusail", "Las Vegas". The best short name for the race.
+      - name: country_name
+        description: Country of the circuit. Not unique per race (the United States hosts three).
+      - name: country_code
+        description: Three-letter country code.
+      - name: circuit_name
+        description: Short circuit name, e.g. "Interlagos".
+      - name: race_starts_at
+        description: Scheduled start of the Grand Prix (UTC).
+      - name: qualifying_starts_at
+        description: Scheduled start of the qualifying session that sets the grid (UTC).
+      - name: is_cancelled
+        description: True when the race was cancelled. Cancelled races have no round, grid or results.
+      - name: is_sprint_weekend
+        description: True when the weekend also had a Sprint race. Sprint grids and results are not loaded.
+      - name: has_grid
+        description: True once the starting grid is loaded (after Saturday qualifying).
+      - name: has_results
+        description: True once the race result is loaded. False for races that haven't happened yet.
+      - name: race_session_key
+        description: OpenF1 session_key of the Grand Prix race.
+      - name: qualifying_session_key
+        description: OpenF1 session_key of the qualifying session that sets the grid.
+
+  - name: dim_drivers
+    description: >
+      One row per driver who has taken part in a loaded Grand Prix session this season, including
+      stand-ins. Names and number are as of the driver's latest session. A driver who changed team
+      mid-season (Liam Lawson) has one row here; the team for each race is on the fact table.
+    semantic_model:
+      enabled: true
+    columns:
+      - name: driver_id
+        description: >
+          Stable driver ID built from the name, e.g. "lando_norris". Use this, not driver_number,
+          to join: car numbers are reused across seasons.
+        entity:
+          type: primary
+          name: driver
+        data_tests: [unique, not_null]
+      - name: driver_number
+        description: Car number. Unique to one driver within the season, not across seasons.
+        data_tests: [unique, not_null]
+      - name: full_name
+        description: Display name as OpenF1 gives it, surname in capitals, e.g. "Lando NORRIS".
+        dimension:
+          type: categorical
+          name: full_name
+      - name: first_name
+        description: Given name.
+      - name: last_name
+        description: Family name.
+      - name: name_acronym
+        description: Three-letter abbreviation used on timing screens, e.g. "NOR".
+        dimension:
+          type: categorical
+          name: name_acronym
+      - name: broadcast_name
+        description: Name as shown on TV graphics, e.g. "L NORRIS".
+      - name: headshot_url
+        description: Link to the driver's official photo.
+      - name: latest_team_id
+        description: The team the driver drove for in their most recent session.
+        entity:
+          type: foreign
+          name: team
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_teams'), field: team_id}}
+      - name: teams_this_season
+        description: How many different teams the driver has driven for this season.
+        dimension:
+          type: categorical
+          name: teams_this_season
+
+  - name: dim_teams
+    description: One row per team that has entered a car in a loaded Grand Prix session this season.
+    semantic_model:
+      enabled: true
+    columns:
+      - name: team_id
+        description: Stable team ID built from the name, e.g. "red_bull_racing".
+        entity:
+          type: primary
+          name: team
+        data_tests: [unique, not_null]
+      - name: team_name
+        description: Team name as of the latest session, e.g. "Haas F1 Team".
+        dimension:
+          type: categorical
+          name: team_name
+      - name: team_colour
+        description: Team colour as a hex code without the leading "#", e.g. "F47600".
+
+  - name: fct_race_results
+    description: >
+      One row per driver per Grand Prix race: the race classification with the starting grid
+      alongside, so places gained is one column. Grand Prix only; Sprint results and points are
+      not loaded, so points here are Grand Prix points, not championship totals.
+    data_tests:
+      - unique_combination: {arguments: {columns: [race_id, driver_id]}}
+    # Semantic layer: average places gained by driver is the headline metric for The Charger.
+    # agg_time_dimension is set per metric (dbt 2.0 ignores it at model level): the fact table's
+    # time dimension is race_date.
+    semantic_model:
+      enabled: true
+    metrics:
+      - name: average_places_gained
+        type: simple
+        label: Average Places Gained
+        description: >
+          Mean places gained from starting grid to finish per Grand Prix (grid_position minus
+          finish_position). Positive means gaining places on average. Races where the driver
+          wasn't classified have no places gained and are excluded from the average.
+        agg: average
+        expr: places_gained
+        agg_time_dimension: race_date
+      - name: total_places_gained
+        type: simple
+        label: Total Places Gained
+        description: Sum of places gained from starting grid to finish across Grands Prix. This is The Charger.
+        agg: sum
+        expr: places_gained
+        agg_time_dimension: race_date
+      - name: races_scored
+        type: simple
+        label: Races Scored
+        description: Grands Prix with a classified finish, so the races counted in the places-gained metrics.
+        agg: count
+        expr: places_gained
+        agg_time_dimension: race_date
+    columns:
+      - name: race_id
+        description: The race weekend.
+        entity:
+          type: primary
+          name: race
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_races'), field: race_id}}
+      - name: round_number
+        description: Round of the season.
+        dimension:
+          type: categorical
+          name: round
+      - name: race_date
+        description: Scheduled start of the Grand Prix (UTC). Use this as the fact table's time dimension.
+        granularity: day
+        dimension:
+          type: time
+          name: race_date
+      - name: driver_id
+        description: The driver.
+        entity:
+          type: foreign
+          name: driver
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_drivers'), field: driver_id}}
+      - name: team_id
+        description: The team the driver raced for at this Grand Prix.
+        entity:
+          type: foreign
+          name: team
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_teams'), field: team_id}}
+      - name: race_session_key
+        description: OpenF1 session_key of the race.
+      - name: grid_position
+        description: Starting position, 1 is pole.
+        dimension:
+          type: categorical
+          name: grid_position
+      - name: qualifying_lap_seconds
+        description: >
+          The qualifying lap time (seconds) behind the grid slot. Not in grid order: qualifying is
+          a three-part knockout, so a driver knocked out early can have a faster time than one ahead.
+      - name: finish_position
+        description: >
+          Classified finishing position, 1 is the winner. Null when the driver wasn't classified:
+          retired too early, didn't start, or was disqualified. A driver who retired late can still
+          be classified (did_not_finish is true but finish_position is set).
+      - name: places_gained
+        description: >
+          grid_position minus finish_position: positive means places gained, negative means places
+          lost. Null when there is no finish_position; those races score nothing for The Charger.
+      - name: is_classified
+        description: True when the driver has a finishing position.
+      - name: did_not_finish
+        description: True when the driver retired from the race (they may still be classified).
+      - name: did_not_start
+        description: True when the driver didn't take the start.
+      - name: is_disqualified
+        description: True when the driver was disqualified.
+      - name: laps_completed
+        description: Race laps the driver completed.
+      - name: points
+        description: Grand Prix championship points scored at this race (Sprint points not included).
+      - name: race_time_seconds
+        description: >
+          Total race time in seconds. Null for drivers who were lapped or didn't finish (no
+          comparable race time).
+      - name: gap_to_leader
+        description: >
+          Gap to the winner as text: seconds (e.g. "31.476"), "+1 LAP" style for lapped cars, "0"
+          for the winner, null for non-finishers. Text on purpose; don't cast it to a number.
+
+  - name: standings_charger
+    description: >
+      The Charger standings: one row per driver and round, with the running total of places gained
+      after that round and the driver's rank. Compare two rounds to see who moved; the latest round
+      is who leads now. Only rounds with results loaded appear; a driver appears from their first
+      race on, and their total carries through races they missed.
+
+      The Charger: the sum of places gained from starting grid to finish over Grands Prix
+      (grid_position minus finish_position, so places lost count against). A race doesn't count
+      (scores 0) when the driver has no classified finish: retirement before classification, a
+      non-start or a disqualification. Sprints don't count. Ties share a rank (1, 2, 2, 4).
+    data_tests:
+      - unique_combination: {arguments: {columns: [category, round_number, driver_id]}}
+    columns:
+      - name: category
+        description: Fantasy category. This table holds "The Charger".
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: ['The Charger']}}
+      - name: round_number
+        description: The round these standings are after.
+        data_tests: [not_null]
+      - name: race_id
+        description: The race weekend of that round.
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_races'), field: race_id}}
+      - name: driver_id
+        description: The driver.
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_drivers'), field: driver_id}}
+      - name: round_value
+        description: >
+          The driver's score in this round alone (places gained). Null when the driver didn't race
+          or had no classified finish.
+      - name: value
+        description: Running total after this round. This is what the rank is based on.
+      - name: races_counted
+        description: Races that have counted towards value so far (classified finishes).
+      - name: rank
+        description: Position in the category after this round, 1 is the leader. Ties share a rank.
+
+  - name: time_spine_daily
+    description: One row per day, used by MetricFlow as the time spine for time-based queries.
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        description: The date, one row per day.
+        granularity: day
+        data_tests: [unique, not_null]
