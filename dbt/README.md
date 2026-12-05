@@ -34,12 +34,25 @@ classified finish (early retirement, non-start, disqualification). Sprints are n
 
 ## Semantic layer
 
-`fct_race_results` is a semantic model, so metrics can be queried by driver, team, round or race.
-The headline metric is **`average_places_gained`** — mean places gained per Grand Prix by driver.
-`total_places_gained` (The Charger itself) and `races_scored` are defined alongside it.
+`fct_race_results` is a semantic model, and `dim_drivers` / `dim_teams` are semantic dimensions, so
+metrics can be sliced by driver name, acronym, team or round. The headline metric is
+**`average_places_gained`** — mean places gained per Grand Prix by driver. `total_places_gained`
+(The Charger itself) and `races_scored` are defined alongside it.
 
-`agg_time_dimension` is set per metric rather than at model level: dbt 2.0 rejects it on
-`semantic_model` and only reads it from the metric.
+`models/marts/time_spine_daily.sql` is registered as the MetricFlow time spine, which MetricFlow
+requires once a time dimension exists. `agg_time_dimension` is set per metric rather than at model
+level: dbt 2.0 rejects it on `semantic_model` and only reads it from the metric.
+
+Validate and query it with the local MetricFlow CLI:
+
+```bash
+mf validate-configs                        # semantic + warehouse validation
+mf list metrics                            # metrics and the dimensions they accept
+mf query --metrics average_places_gained --group-by driver__full_name --order "-average_places_gained"
+```
+
+`mf` needs the `dbt-duckdb` adapter installed alongside `dbt-metricflow`, because MetricFlow loads
+profiles through the Python adapter registry (dbt v2's own CLI does not).
 
 ## Run it
 
