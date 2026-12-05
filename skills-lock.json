@@ -1,0 +1,117 @@
+{
+  "skills": {
+    "adding-dbt-unit-test": {
+      "commit": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+      "computedHash": "1f39314f62a17ee8591f19cbe51477c4625ef11ee90094cf3e0d7360907b3867",
+      "skillPath": "skills/dbt/skills/adding-dbt-unit-test/SKILL.md",
+      "source": "dbt-labs/dbt-agent-skills",
+      "sourceType": "github"
+    },
+    "answering-natural-language-questions-with-dbt": {
+      "commit": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+      "computedHash": "3396423f28588028681d89634cb04c54f0aa9e66f081aed4dfb9ba9d6e8e3772",
+      "skillPath": "skills/dbt/skills/answering-natural-language-questions-with-dbt/SKILL.md",
+      "source": "dbt-labs/dbt-agent-skills",
+      "sourceType": "github"
+    },
+    "building-dbt-semantic-layer": {
+      "commit": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+      "computedHash": "f1948e1f65a611b551a85bc9dc76d1c81d103ca8ccc583517bed8ae597a109ed",
+      "skillPath": "skills/dbt/skills/building-dbt-semantic-layer/SKILL.md",
+      "source": "dbt-labs/dbt-agent-skills",
+      "sourceType": "github"
+    },
+    "configuring-dbt-mcp-server": {
+      "commit": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+      "computedHash": "067ff61b2d9be177ff132b4b013bb8971497d353acd5d9f98df2e2a93866beea",
+      "skillPath": "skills/dbt/skills/configuring-dbt-mcp-server/SKILL.md",
+      "source": "dbt-labs/dbt-agent-skills",
+      "sourceType": "github"
+    },
+    "creating-mermaid-dbt-dag": {
+      "commit": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+      "computedHash": "6d35e22604f0fce9fdc08ad1640230fc49b7fcba422bc6721cf09b8a89f78df6",
+      "skillPath": "skills/dbt-extras/skills/creating-mermaid-dbt-dag/SKILL.md",
+      "source": "dbt-labs/dbt-agent-skills",
+      "sourceType": "github"
+    },
+    "fetching-dbt-docs": {
+      "commit": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+      "computedHash": "89800b5f6e2cef3bcdd0b404b8eb120138f9333a01a9160be718f774fd4659d9",
+      "skillPath": "skills/dbt/skills/fetching-dbt-docs/SKILL.md",
+      "source": "dbt-labs/dbt-agent-skills",
+      "sourceType": "github"
+    },
+    "maintaining-dbt-documentation": {
+      "commit": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+      "computedHash": "678606f200fd084a6a8f6e6d52b4640e67c0fedad0ebbe54c1f81b113f69a1f0",
+      "skillPath": "skills/dbt/skills/maintaining-dbt-documentation/SKILL.md",
+      "source": "dbt-labs/dbt-agent-skills",
+      "sourceType": "github"
+    },
+    "migrating-dbt-core-to-v2": {
+      "commit": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+      "computedHash": "56b366eb40b43a92d439c93ae6fb8a68cdda76313eb04e90b09b82b27a79c707",
+      "skillPath": "skills/dbt-migration/skills/migrating-dbt-core-to-v2/SKILL.md",
+      "source": "dbt-labs/dbt-agent-skills",
+      "sourceType": "github"
+    },
+    "migrating-dbt-project-across-platforms": {
+      "commit": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+      "computedHash": "d0ada8b0e37c03f68e80ae5f932118242056bf46a6f97efe0a80bd560910682a",
+      "skillPath": "skills/dbt-migration/skills/migrating-dbt-project-across-platforms/SKILL.md",
+      "source": "dbt-labs/dbt-agent-skills",
+      "sourceType": "github"
+    },
+    "querying-the-dbt-information-schema": {
+      "commit": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+      "computedHash": "52c9c9011fc765bbb3e3d9d61bedf15e40e92ef1fc102dd20983c3ad5bab3117",
+      "skillPath": "skills/dbt/skills/querying-the-dbt-information-schema/SKILL.md",
+      "source": "dbt-labs/dbt-agent-skills",
+      "sourceType": "github"
+    },
+    "running-dbt-commands": {
+      "commit": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+      "computedHash": "8853aa7ed56d3490faa5a10701e9aa6e84d316b7ba785cf4d5ee452e90fa4826",
+      "skillPath": "skills/dbt/skills/running-dbt-commands/SKILL.md",
+      "source": "dbt-labs/dbt-agent-skills",
+      "sourceType": "github"
+    },
+    "troubleshooting-dbt-job-errors": {
+      "commit": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+      "computedHash": "5a34cc07cb7cf7a6d5db95ba3a89965bcf77f44deaa74c74c094f5a5169319ff",
+      "skillPath": "skills/dbt/skills/troubleshooting-dbt-job-errors/SKILL.md",
+      "source": "dbt-labs/dbt-agent-skills",
+      "sourceType": "github"
+    },
+    "upgrading-dbt": {
+      "commit": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+      "computedHash": "b02b28907638ffc8440b0cd06fe6a2be3a2d951fa8a419426006e8721b92c753",
+      "skillPath": "skills/dbt-migration/skills/upgrading-dbt/SKILL.md",
+      "source": "dbt-labs/dbt-agent-skills",
+      "sourceType": "github"
+    },
+    "using-dbt-for-analytics-engineering": {
+      "commit": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+      "computedHash": "38a65cf843b61e5748f13f39e68d1e023f2353e4ae0be25268524d659a1b63ab",
+      "skillPath": "skills/dbt/skills/using-dbt-for-analytics-engineering/SKILL.md",
+      "source": "dbt-labs/dbt-agent-skills",
+      "sourceType": "github"
+    },
+    "using-dbt-state": {
+      "commit": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+      "computedHash": "329b21bb09287079901551c497d6f200fefb14dac7179d5a39594efa5dc428ea",
+      "skillPath": "skills/dbt/skills/using-dbt-state/SKILL.md",
+      "source": "dbt-labs/dbt-agent-skills",
+      "sourceType": "github"
+    },
+    "working-with-dbt-mesh": {
+      "commit": "b8facde20b7a92c40ce3e6b86b71c4b92aa44040",
+      "computedHash": "9e387ddd32c9218fe94e4dab652b2b03f36e89af3105718bcd1db98b781ef54b",
+      "skillPath": "skills/dbt/skills/working-with-dbt-mesh/SKILL.md",
+      "source": "dbt-labs/dbt-agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

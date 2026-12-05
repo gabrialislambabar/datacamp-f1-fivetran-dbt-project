@@ -1,12 +1,31 @@
+# Virtual environments
 .venv/
+.venv-dbt/
+
+# dbt build output
 target/
 logs/
-*.duckdb
-files/
-__pycache__/
-.user.yml
 dbt_internal_packages/
 runs/
-.venv-dbt/
+.user.yml
+
+# Connector SDK local output (fivetran debug writes files/warehouse.db, files/state.json)
+files/
+*.duckdb
+*.db
+# Transient named pipe used by the SDK's run_connector.py helper
+.config_pipe
+
+# Connector SDK record-and-replay test artifacts
+fixtures/
+.fixtures_replay/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Local agent state (taste, caches); config that must be shared lives in .claude/settings.json
+.commandcode/
+
 # Claude Code worktrees
 .claude/worktrees/
